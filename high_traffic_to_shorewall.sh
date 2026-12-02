@@ -35,11 +35,19 @@ for ip in $banlist
 do
         echo "REJECT    net:$ip all" >> $TEMPFILE
 done
+
 # add /24 subnets
 banlist24=`grep -h "\[$(date -d -1hour +'%d/%b/%Y:%H:')" /var/log/apache2/access.log | cut -d' ' -f2 | grep -E '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' | cut -d. -f1-3 | grep -v "$MYIP" | grep -v - | sort | uniq -c | sort -nr | head -n10 | awk '$1>100' | cut -b 9- | awk '{print $1".0/24"}'`
 for ip24 in $banlist24
 do
         echo "REJECT    net:$ip24 all" >> $TEMPFILE
+done
+
+# add /16 subnets
+banlist16=`grep -h "\[$(date -d -1hour +'%d/%b/%Y:%H:')" /var/log/apache2/access.log | cut -d' ' -f2 | grep -E '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' | cut -d. -f1-2 | grep -v "$MYIP" | grep -v "$MAURICEIP" | grep -v - | sort | uniq -c | sort -nr | head -n10 | awk '$1>100' | cut -b 9- | awk '{print $1".0.0/16"}'`
+for ip16 in $banlist16
+do
+        echo "REJECT    net:$ip16 all" >> $TEMPFILE
 done
 
 # sort the combined new and old blocklists
